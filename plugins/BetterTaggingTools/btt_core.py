@@ -18148,9 +18148,13 @@ def run_diagnose_ai(stash, plugin_dir):
     cfg = settings(stash, plugin_dir)
     ai_check(cfg)
     img = stash.call("{ findImages(filter: {per_page: 1, sort: \"random\"}) { images { id paths { thumbnail } } } }")["findImages"]["images"]
-    if not img:
-        raise RuntimeError("no images in the library to try it on")
-    pic, _ = stash.fetch(img[0]["paths"]["thumbnail"])
+    url = img[0]["paths"]["thumbnail"] if img else None
+    if not img:  # a library of videos only: use a scene's cover picture
+        img = stash.call("{ findScenes(filter: {per_page: 1, sort: \"random\"}) { scenes { id paths { screenshot } } } }")["findScenes"]["scenes"]
+        if not img or not img[0]["paths"].get("screenshot"):
+            raise RuntimeError("no images or scenes in the library to try it on")
+        url = img[0]["paths"]["screenshot"]
+    pic, _ = stash.fetch(url)
     t0 = time.time()
     body = {"model": cfg["ai"]["model"], "stream": False, "keep_alive": "15m", "options": {"temperature": 0},
             "messages": [{"role": "user", "content": "Describe this picture in at most 8 words.",
