@@ -1171,7 +1171,23 @@ if __name__ == "__main__":
     # where it listens: 127.0.0.1 (this computer only) unless told otherwise -
     # --host 0.0.0.0 (or FACE_HELPER_HOST) for Stash in Docker on Windows, or
     # on another computer; --port (or FACE_HELPER_PORT), default 11535
+    # (--listen-all is --host 0.0.0.0, as setup.sh / run.sh call it). An option it doesn't know stops it: ignored,
+    # "--listen-all," (a stray comma) left it answering this computer only while Stash on a NAS couldn't reach it.
     args = sys.argv[1:]
+    known, i = [], 0
+    while i < len(args):
+        a = args[i]
+        if a in ("--host", "--port") and i + 1 < len(args):
+            known += [a, args[i + 1]]
+            i += 2
+            continue
+        if a == "--listen-all":
+            known += ["--host", "0.0.0.0"]
+            i += 1
+            continue
+        sys.exit(f"Face helper: unknown option {a!r}. Options: --listen-all (answer other computers too), "
+                 "--host ADDRESS, --port NUMBER")
+    args = known
 
     def arg(name, default):
         return args[args.index(name) + 1] if name in args[:-1] else default

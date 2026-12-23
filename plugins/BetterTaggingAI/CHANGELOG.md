@@ -16,11 +16,17 @@ that plugin's changes.
 - **Thinking models (Gemma 4, Qwen 3) work:** requests ask for thinking off (`enable_thinking: false`), Gemma 4's empty
   `<|channel>thought...<channel|>` block and `<think>` blocks are dropped from answers, and a JSON answer is picked
   out of extra words, or out of the reasoning when a server leaves the answer empty.
+- **The AI test works in a library with no images:** it showed the model a random photo, and failed with "no images in
+  the library to try it on" when there were only videos. It now uses a scene's cover picture then.
 - **Reading watermarks: "no text" in words counts as none.** A model that answers "The image does not contain any
   text..." instead of NONE (Gemma 4 12B does) no longer has that sentence searched for studio names.
 - **Face helper without a login service (Mac):** `sh face-helper/setup.sh --no-service` sets it up without the launchd
   service (and removes one an earlier setup made); start it when you need it with `start.sh` in its folder, which
   every setup now writes (Ctrl-C stops it).
+- **Or run it from the plugin's folder:** `sh face-helper/run.sh [--listen-all]` sets the helper up in `face-helper/` itself
+  the first time (`setup.sh --here`: venv and models there, no pip cache, no service) and runs it until Ctrl-C.
+- **The face helper stops on an option it doesn't know** instead of ignoring it: `--listen-all,` (a stray comma) left it
+  answering only its own computer, so Stash on a NAS couldn't reach it. It also takes `--listen-all` itself now.
 - *Setup: Ollama address* is now *Setup: AI server address*, and *Setup: AI model (in Ollama)* is *Setup: AI model*
   (the same settings: nothing to set again).
 

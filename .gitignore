@@ -68,3 +68,12 @@ plugins/*/better_organizing.db-*
 plugins/*/store_move.json
 plugins/*/store_exported.json
 plugins/*/*.before-db
+
+# the face helper set up in place (face-helper/run.sh, setup.sh --here)
+plugins/BetterTaggingAI/face-helper/venv/
+plugins/BetterTaggingAI/face-helper/face-helper.log
+plugins/BetterTaggingAI/face-helper/models/clip_vit_b32_vision.onnx
+plugins/BetterTaggingAI/face-helper/models/clip_vit_b32_text_quantized.onnx
+plugins/BetterTaggingAI/face-helper/models/clip_tokenizer.json
+plugins/BetterTaggingAI/face-helper/models/face_detection_scrfd_10g.onnx
+plugins/BetterTaggingAI/face-helper/models/*.part
