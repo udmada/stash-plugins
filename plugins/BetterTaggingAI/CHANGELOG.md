@@ -23,6 +23,8 @@ that plugin's changes.
   every setup now writes (Ctrl-C stops it).
 - **Or run it from the plugin's folder:** `sh face-helper/run.sh [--listen-all]` sets the helper up in `face-helper/` itself
   the first time (`setup.sh --here`: venv and models there, no pip cache, no service) and runs it until Ctrl-C.
+- **The face helper stops on an option it doesn't know** instead of ignoring it: `--listen-all,` (a stray comma) left it
+  answering only its own computer, so Stash on a NAS couldn't reach it. It also takes `--listen-all` itself now.
 - *Setup: Ollama address* is now *Setup: AI server address*, and *Setup: AI model (in Ollama)* is *Setup: AI model*
   (the same settings: nothing to set again).
 
