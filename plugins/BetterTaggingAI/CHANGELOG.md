@@ -21,6 +21,8 @@ that plugin's changes.
 - **Face helper without a login service (Mac):** `sh face-helper/setup.sh --no-service` sets it up without the launchd
   service (and removes one an earlier setup made); start it when you need it with `start.sh` in its folder, which
   every setup now writes (Ctrl-C stops it).
+- **Or run it from the plugin's folder:** `sh face-helper/run.sh [--listen-all]` sets the helper up in `face-helper/` itself
+  the first time (`setup.sh --here`: venv and models there, no pip cache, no service) and runs it until Ctrl-C.
 - *Setup: Ollama address* is now *Setup: AI server address*, and *Setup: AI model (in Ollama)* is *Setup: AI model*
   (the same settings: nothing to set again).
 

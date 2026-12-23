@@ -21,6 +21,9 @@
 #   --no-service Mac: no login service (launchd) - start it yourself when you
 #                need it with: sh start.sh in the install folder (Ctrl-C stops
 #                it). Removes the service an earlier run set up
+#   --here       set it up in this folder instead (venv/ and the downloaded models
+#                in models/), with no service and no pip cache: nothing is written
+#                outside it. run.sh does this and then starts it
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
 DEST="${FACE_HELPER_DIR:-$HOME/Library/Application Support/face-helper}"
@@ -44,6 +47,7 @@ while [ $# -gt 0 ]; do
     --listen-all) LISTEN="--host 0.0.0.0"; shift ;;
     --gpu) GPU=1; shift ;;
     --no-service) NOSERVICE=1; shift ;;
+    --here) INPLACE=1; NOSERVICE=1; DEST="$HERE"; shift ;;
     *) echo "Unknown option: $1"; exit 1 ;;
   esac
 done
@@ -73,7 +77,12 @@ check() {
 }
 
 mkdir -p "$DEST/models"
-cp "$HERE/face_helper.py" "$DEST/"
+# (--here: the helper runs where it is; pip keeps no cache in ~/Library/Caches)
+if [ -n "$INPLACE" ]; then
+  export PIP_NO_CACHE_DIR=1
+else
+  cp "$HERE/face_helper.py" "$DEST/"
+fi
 "$PY" -m venv "$DEST/venv"
 if [ -n "$GPU" ] && [ "$(uname)" = "Darwin" ]; then
   echo "Note: --gpu is for NVIDIA graphics cards on Linux; a Mac uses the processor."
@@ -112,7 +121,7 @@ SRC="${FROM:-$HERE/models}"
 for f in $SMALL; do
   [ -f "$SRC/$f" ] || { echo "Missing $SRC/$f"; exit 1; }
   check "$SRC/$f" "$f" || { echo "$SRC/$f isn't the expected file (checksum)"; exit 1; }
-  cp "$SRC/$f" "$DEST/models/$f"
+  [ "$SRC/$f" -ef "$DEST/models/$f" ] || cp "$SRC/$f" "$DEST/models/$f"
 done
 if [ -n "$FROM" ]; then
   [ -f "$FROM/$CLIP" ] || { echo "Missing $FROM/$CLIP"; exit 1; }
@@ -142,15 +151,20 @@ if [ -n "$SECOND" ] || [ -s "$DEST/models/$SCRFD" ]; then
 fi
 
 # start.sh: start it by hand, in the foreground (Ctrl-C stops it); the same options as the service
+if [ -z "$INPLACE" ]; then
 cat > "$DEST/start.sh" <<ST
 #!/bin/sh
 # Starts the face helper for Better Organizing AI Add-on in this window. Ctrl-C stops it.
 cd "\$(dirname "\$0")" && exec ./venv/bin/python face_helper.py ${LISTEN} "\$@"
 ST
 chmod +x "$DEST/start.sh"
+fi
 
 PLIST="$HOME/Library/LaunchAgents/face-helper.plist"
-if [ "$(uname)" = "Darwin" ] && [ -n "$NOSERVICE" ]; then
+if [ -n "$INPLACE" ]; then
+  echo "Face helper set up in $DEST (venv/ and models/ there; nothing outside it). Start it with:"
+  echo "  sh \"$DEST/run.sh\"  (add --listen-all for Stash on another computer; Ctrl-C stops it)"
+elif [ "$(uname)" = "Darwin" ] && [ -n "$NOSERVICE" ]; then
   # (an earlier run's login service: stopped and removed, so only start.sh starts it)
   if [ -f "$PLIST" ] || launchctl print "gui/$(id -u)/face-helper" >/dev/null 2>&1; then
     launchctl bootout "gui/$(id -u)/face-helper" 2>/dev/null || true

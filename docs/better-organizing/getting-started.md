@@ -65,6 +65,7 @@ A tiny program that turns pictures into "fingerprints" (lists of numbers). From 
 sh face-helper/setup.sh                 # install and start it (Mac, Linux)
 sh face-helper/setup.sh --listen-all    # the same, answering other computers too
 sh face-helper/setup.sh --no-service    # Mac: no login service - start it yourself when needed
+sh face-helper/run.sh                   # or: set up and run it right here, in this window (see below)
 ```
 
 On Windows: `powershell -ExecutionPolicy Bypass -File .\setup.ps1` in the `face-helper` folder - see
@@ -72,6 +73,11 @@ On Windows: `powershell -ExecutionPolicy Bypass -File .\setup.ps1` in the `face-
 
 With `--no-service` it doesn't start at login: run `sh ~/Library/Application\ Support/face-helper/start.sh` in a Terminal
 when you want it (Ctrl-C stops it). Options combine, e.g. `--listen-all --no-service`.
+
+**Or keep it all in the plugin's folder:** `sh face-helper/run.sh` sets the helper up in `face-helper/` the first time
+(`venv/` and the downloaded models in `models/`, about 700 MB; nothing written anywhere else, no pip cache) and then
+runs it in that window until Ctrl-C. Add `--listen-all` for Stash on another computer, and `--setup` to set it up again
+after updating the plugin.
 
 Check it with `curl http://127.0.0.1:11535/health` - it answers `{"ok": true, ...}`. It listens only on your
 computer and sends nothing anywhere. Run the script again after updating the plugin.
