@@ -16554,8 +16554,10 @@ def run_studio_apply(stash, plugin_dir, action, data):
             g = stash.call("query($id: ID!) { findGallery(id: $id) { id studio { id } } }", {"id": gid})["findGallery"]
             if g and not g.get("studio"):
                 todo["gallery"].append(g["id"])
-        if not any(todo.values()):
-            raise RuntimeError("they all have a studio by now")
+        if not any(todo.values()):  # (an earlier card gave them one): nothing to do, so the card just goes
+            pend = _drop_pending(plugin_dir, data.get("pending"))
+            return {"action": action, "studio": None, "set": todo, "made": [], "pending": [data.get("pending"), pend],
+                    "alias": None}
         made = None
         if action == "add":
             name = clean_handle(data.get("name") or "") or (data.get("name") or "").strip()

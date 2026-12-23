@@ -18,6 +18,9 @@ that plugin's changes.
   out of extra words, or out of the reasoning when a server leaves the answer empty.
 - **The AI test works in a library with no images:** it showed the model a random photo, and failed with "no images in
   the library to try it on" when there were only videos. It now uses a scene's cover picture then.
+- **Studios review: a card whose items already got a studio just clears.** Pressing Yes on an add/join card after an
+  earlier card had given all its items a studio failed with "they all have a studio by now"; now nothing is changed
+  and the card goes.
 - **Reading watermarks: "no text" in words counts as none.** A model that answers "The image does not contain any
   text..." instead of NONE (Gemma 4 12B does) no longer has that sentence searched for studio names.
 - **Face helper without a login service (Mac):** `sh face-helper/setup.sh --no-service` sets it up without the launchd
